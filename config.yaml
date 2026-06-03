@@ -1,0 +1,17 @@
+mirror:
+  jpeg_quality: 80
+server:
+  ip: 127.0.0.1
+  port: 8080
+  request_timeout: 8.0
+  scheme: http
+  ws_timeout: 10.0
+ui:
+  device_card:
+    width: 230
+  nav:
+    width: 220
+  remote:
+    max_height: 860
+    max_width: 420
+    sidebar_width: 84

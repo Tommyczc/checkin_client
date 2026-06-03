@@ -1,0 +1,11 @@
+##通用
+colorlog
+numpy
+flet
+httpx
+websocket-client
+
+## 配置包
+pyscfg
+## android包
+av
