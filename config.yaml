@@ -1,8 +1,10 @@
 mirror:
-  jpeg_quality: 80
+  decode_jpeg_quality: 60
+  hardware_decode: true
+  hardware_decode_device: auto
 server:
   ip: 127.0.0.1
-  port: 8080
+  port: 8000
   request_timeout: 8.0
   scheme: http
   ws_timeout: 10.0
