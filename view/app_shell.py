@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 import flet as ft
 
 from controller.config_controller import config
@@ -85,12 +87,7 @@ class AppShell:
     def start(self) -> None:
         logger.info("应用壳开始启动默认页面")
         self.device_page.start()
-        if self.device_page.reload_devices():
-            self._switch_to_device_page()
-            logger.info("服务端连接正常，默认进入设备管理页")
-        else:
-            self._switch_to_server_page()
-            logger.warning("服务端连接失败，自动切换到服务端配置页")
+        self.page.run_task(self._bootstrap_default_page)
 
     def _on_nav_change(self, event: ft.ControlEvent) -> None:
         self.current_index = int(event.control.selected_index)
@@ -122,7 +119,20 @@ class AppShell:
 
     def _reconnect_server(self) -> None:
         logger.info("收到服务端重连请求")
-        if self.device_page.handle_server_reconnect():
+        self.page.run_task(self._reconnect_server_task)
+
+    async def _bootstrap_default_page(self) -> None:
+        # 让首屏先完成挂载，避免同步网络请求把 Flet 卡在 "Working"。
+        await asyncio.sleep(0)
+        if await asyncio.to_thread(self.device_page.reload_devices):
+            self._switch_to_device_page()
+            logger.info("服务端连接正常，默认进入设备管理页")
+        else:
+            self._switch_to_server_page()
+            logger.warning("服务端连接失败，自动切换到服务端配置页")
+
+    async def _reconnect_server_task(self) -> None:
+        if await asyncio.to_thread(self.device_page.handle_server_reconnect):
             self._switch_to_device_page()
             logger.info("服务端重连成功，切换到设备管理页")
         else:
