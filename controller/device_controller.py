@@ -246,7 +246,7 @@ class DeviceController:
         url = self.config.build_api_url(path)
         timeout = self.config.get_float("server.request_timeout", 8.0)
         logger.info("发起远程请求: method=%s, url=%s", method, url)
-        response = httpx.request(method=method, url=url, params=params, timeout=timeout)
+        response = httpx.request(method=method, url=url, params=params, timeout=timeout, trust_env=False)
         response.raise_for_status()
         payload = response.json()
         if not isinstance(payload, dict):

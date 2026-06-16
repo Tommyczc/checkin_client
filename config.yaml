@@ -3,7 +3,7 @@ mirror:
   hardware_decode: true
   hardware_decode_device: auto
 server:
-  ip: 100.89.80.38
+  ip: 127.0.0.1
   port: 8000
   request_timeout: 8.0
   scheme: http

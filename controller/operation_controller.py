@@ -14,6 +14,7 @@ logger_instance = MyLogger()
 logger = logger_instance.get_logger()
 
 OperationEventCallback = Callable[[dict], None]
+NO_PROXY_HOSTS = ["localhost", "127.0.0.1", "::1", "100.64.0.0/10"]
 
 
 class OperationController:
@@ -121,6 +122,7 @@ class OperationController:
                 url,
                 timeout=self.config.get_float("server.ws_timeout", 10.0),
                 enable_multithread=True,
+                no_proxy=NO_PROXY_HOSTS,
             )
             ws.settimeout(0.2)
             with self._socket_lock:

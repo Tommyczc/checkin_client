@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import flet as ft
 
 from controller.config_controller import config
@@ -38,10 +40,28 @@ async def main(page: ft.Page):
     logger.info("应用初始化完成")
 
 
+def _get_flet_run_options() -> dict:
+    view_name = os.getenv("CHECKIN_FLET_VIEW", "desktop").strip().lower()
+    if view_name in {"web", "browser", "web_browser"}:
+        view = ft.AppView.WEB_BROWSER
+    else:
+        view = ft.AppView.FLET_APP
+
+    options = {"view": view}
+    port_text = os.getenv("CHECKIN_FLET_PORT", "").strip()
+    if port_text:
+        try:
+            options["port"] = int(port_text)
+        except ValueError:
+            logger.warning("忽略无效的 CHECKIN_FLET_PORT: %s", port_text)
+    return options
+
+
 if __name__ == "__main__":
     try:
-        logger.info("准备启动 Flet 应用")
-        ft.run(main)
+        run_options = _get_flet_run_options()
+        logger.info("准备启动 Flet 应用: options=%s", run_options)
+        ft.run(main, **run_options)
     except Exception:
         logger.exception("Flet 应用运行失败")
         raise

@@ -18,6 +18,7 @@ logger_instance = MyLogger()
 logger = logger_instance.get_logger()
 
 MirrorEventCallback = Callable[[dict], None]
+NO_PROXY_HOSTS = ["localhost", "127.0.0.1", "::1", "100.64.0.0/10"]
 
 
 class MirrorController:
@@ -104,6 +105,7 @@ class MirrorController:
                 url,
                 timeout=self.config.get_float("server.ws_timeout", 10.0),
                 enable_multithread=True,
+                no_proxy=NO_PROXY_HOSTS,
             )
             ws.settimeout(0.5)
             with self._socket_lock:
@@ -179,7 +181,7 @@ class MirrorController:
         timeout = self.config.get_float("server.request_timeout", 8.0)
         try:
             logger.info("开始查询镜像原始分辨率: device_id=%s, url=%s", self.device_id, url)
-            response = httpx.get(url, params={"refresh": str(refresh).lower()}, timeout=timeout)
+            response = httpx.get(url, params={"refresh": str(refresh).lower()}, timeout=timeout, trust_env=False)
             response.raise_for_status()
             payload = response.json()
             resolution = _parse_raw_resolution(payload.get("raw_resolution"))
